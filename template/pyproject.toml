@@ -1,0 +1,58 @@
+[project]
+name = "__PROJECT_SLUG__"
+version = "0.1.0"
+description = "TODO: describe __PROJECT_NAME__"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "__AUTHOR_NAME__", email = "__AUTHOR_EMAIL__" }]
+license = "MIT"
+keywords = ["python", "template", "__PROJECT_SLUG__"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.3",
+    "coverage>=7.3.2",
+    "pytest-cov>=4.1.0",
+    "ruff>=0.6.4",
+    "ty",
+    "gitchangelog>=3.0.4",
+    "mkdocs>=1.5.3",
+    "mkdocs-git-revision-date-localized-plugin>=1.0.0",
+    "mkdocstrings>=0.22.0",
+    "mkdocs-git-authors-plugin>=0.4.0",
+    "mkdocs-jupyter>=0.2.0",
+    "mkdocstrings-python>=0.10.0",
+]
+
+[project.scripts]
+__PROJECT_SLUG__ = "__PACKAGE_NAME__.__main__:main"
+
+[project.urls]
+repository = "https://github.com/your-org/__PROJECT_SLUG__"
+
+[tool.hatch.build.targets.sdist]
+only-include = [
+    "src/__PACKAGE_NAME__",
+    "docs",
+    "config",
+    "data",
+    "tools",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/__PACKAGE_NAME__"]
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501", "E203", "E266", "E265", "F401", "F403", "E722", "E741", "E731", "E721"]
+
+[tool.ty.src]
+include = ["src"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

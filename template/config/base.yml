@@ -1,0 +1,4 @@
+# Base runtime configuration for __PROJECT_NAME__
+seed: 42
+logging:
+  level: INFO

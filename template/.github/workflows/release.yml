@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "*.*.*"
+      - "v*.*.*"
+  workflow_dispatch:
+
+jobs:
+  validate_tag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate semver tag
+        run: |
+          if [[ ! "${GITHUB_REF_NAME}" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag '${GITHUB_REF_NAME}' is not a supported semver tag (x.y.z or vx.y.z)."
+            exit 1
+          fi
+
+  release:
+    needs: validate_tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Generate changelog
+        run: .github/release_message.sh > release_message.md
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: release_message.md
+
+  publish:
+    needs: [validate_tag, release]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build and publish
+        run: |
+          uv build
+          uv publish -u __token__ -p ${{ secrets.PYPI_TOKEN }}
